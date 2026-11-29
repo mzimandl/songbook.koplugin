@@ -4,6 +4,11 @@ Versions are the `version` in `_meta.lua`; each has a
 [release](https://github.com/mzimandl/songbook.koplugin/releases) with
 `songbook.koplugin.zip`.
 
+## Unreleased
+
+- *Browse online* in the Songbook menu is greyed out without a network
+  connection (*not connected*), instead of blocking the reader for a while.
+
 ## 1.3.3-beta.2 – 2026-11-23
 
 - With chords hidden, tabs (`{start_of_tab}`) are hidden too, instead of

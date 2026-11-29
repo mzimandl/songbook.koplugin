@@ -6,6 +6,7 @@ local C = require("songbook/ui/common")
 local Render = require("songbook/render")
 
 local InfoMessage = require("ui/widget/infomessage")
+local NetworkMgr = require("ui/network/manager")
 local SpinWidget = require("ui/widget/spinwidget")
 local UIManager = require("ui/uimanager")
 
@@ -67,7 +68,12 @@ function Songbook:libraryMenu()
         },
         {
             songbook_item = "online",
-            text = _("Browse online"),
+            -- only with a network connection: offline the reader would block for a
+            -- while checking the connection (isConnected() is cheap, unlike isOnline())
+            text_func = function()
+                return NetworkMgr:isConnected() and _("Browse online") or _("Browse online (not connected)")
+            end,
+            enabled_func = function() return NetworkMgr:isConnected() and true or false end,
             keep_menu_open = true,
             callback = function() self:browseOnline() end,
             separator = true,

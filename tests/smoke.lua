@@ -38,7 +38,9 @@ stub("ui/event", { new = function(_, name, arg) return { name = name, arg = arg 
 local clock = 0
 stub("ui/time", { now = function() return clock end, to_s = function(t) return t end })
 stub("ui/widget/menu", class({ switchItemTable = function(self, t, items, itemnumber) self.item_table = items; self.switched_to = itemnumber end }))
-stub("ui/network/manager", { runWhenOnline = function(_, cb) cb() end, runWhenConnected = function(_, cb) cb() end })
+local network = { connected = true }
+stub("ui/network/manager", { runWhenOnline = function(_, cb) cb() end, runWhenConnected = function(_, cb) cb() end,
+    isConnected = function() return network.connected end })
 local zmqs, standby, scheduled, scheduled_in, ticks = {}, 0, nil, nil, {}
 local window_stack = {}   -- for UIManager:topdown_widgets_iter()
 local dirty_mode   -- the last UIManager:setDirty() mode
@@ -1720,6 +1722,14 @@ check(io.open(root .. "/songbook/songs/other-repo-dev/test.cho") and plugin:isIn
     "online song downloaded and added to collection")
 plugin:deleteSong("other-repo-dev/test")
 check(not plugin:isInCollection("Oheň", "other-repo-dev/test"), "deleting a song removes it from collections")
+
+-- Browse online needs a network connection
+check(menu_item("online").enabled_func() and menu_item("online").text_func() == "Browse online",
+    "browse online is enabled while connected")
+network.connected = false
+check(not menu_item("online").enabled_func() and menu_item("online").text_func() == "Browse online (not connected)",
+    "browse online is disabled without a connection")
+network.connected = true
 
 -- lists open over the Songbook menu; opening a song closes them and the menu
 check(menu_item("my_songs").keep_menu_open and menu_item("favorites").keep_menu_open

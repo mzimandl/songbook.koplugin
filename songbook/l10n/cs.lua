@@ -80,6 +80,7 @@ return {
     ["No songs yet. Download some via \"Browse online\", or copy .cho files to:\n%1"] =
         "Zatím žádné písně. Stáhněte si je přes „Procházet online“, nebo zkopírujte soubory .cho do:\n%1",
     ["Browse online"] = "Procházet online",
+    ["Browse online (not connected)"] = "Procházet online (nepřipojeno)",
     ["Delete from device"] = "Smazat ze zařízení",
     ["Delete \"%1\"?"] = "Smazat „%1“?",
 

@@ -15,6 +15,8 @@ collections, playlist, *Play now*, download again or delete.
 - **Browse online**: pick a song repository, or *All repositories* for one
   combined list. Tap a song to download it (when it is new or changed) and open
   it. ☰ → *Download all* gets the new and changed songs for offline use.
+  Without a network connection the item is greyed out (*not connected*):
+  connect to Wi-Fi first.
 - **My songs**: the songs on the device, each with its repository, and `.cho`
   (or `.chopro`) files you copy to `koreader/songbook/songs/`.
 - **Favorites** (★): adding an online song downloads it.
