@@ -4,7 +4,7 @@ Versions are the `version` in `_meta.lua`; each has a
 [release](https://github.com/mzimandl/songbook.koplugin/releases) with
 `songbook.koplugin.zip`.
 
-## Unreleased
+## 1.3.3-beta.3 – 2026-11-29
 
 - *Browse online* in the Songbook menu is greyed out without a network
   connection (*not connected*), instead of blocking the reader for a while.
