@@ -4,7 +4,7 @@ Versions are the `version` in `_meta.lua`; each has a
 [release](https://github.com/mzimandl/songbook.koplugin/releases) with
 `songbook.koplugin.zip`.
 
-## Unreleased
+## 1.3.3-beta.4 – 2026-12-06
 
 - A chord longer than the word under it no longer leaves a gap before the next
   word: when that word has no chord, the chord reaches over it.
