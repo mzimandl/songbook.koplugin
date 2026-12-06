@@ -97,7 +97,8 @@ In KOReader's *Taps and gestures*, all starting with *Songbook:*.
   rendered to `koreader/songbook/rendered/`.
 - Songs use the reader's font. Every chord is placed over its syllable as a
   small block, so the chords stay aligned in any font and size, and long lines
-  wrap between words (the rest of the line is indented). This needs the
+  wrap between words. A chord longer than its word reaches over the next word
+  when that one has no chord, instead of leaving a gap (the rest of the line is indented). This needs the
   document's styles: the songbook turns *Embedded style* on for every song it
   opens (also where it is off by default, as on Android).
 - `.cho` files can't be opened from KOReader's file browser; copy them to

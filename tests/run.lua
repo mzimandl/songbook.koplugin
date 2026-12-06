@@ -211,6 +211,21 @@ eq(line:find('<span class="w"><span class="s"><span class="c">&#160;</span><span
     "syllables stacked under chords")
 eq(line:find('</span></span> kůň <span class="s"><span class="c">G</span><span class="t">běží</span></span></p>', 1, true) ~= nil,
     true, "plain word between blocks")
+do  -- a chord longer than its word reaches over the next chordless words, not leaving a gap
+    local function line_of(text) return Render.html(ChordPro.parse(text), { notation = "en" }):match('<p class="l">(.-)</p>') end
+    eq(line_of("[F#m7]a b c [G]d"), '<span class="s"><span class="c">F#m7</span><span class="t">a b c</span></span> '
+        .. '<span class="s"><span class="c">G</span><span class="t">d</span></span>', "long chord takes in chordless words")
+    eq(line_of("[Am]ka [C]mi"):find('<span class="t">ka</span></span> <span class="s">', 1, true) ~= nil, true,
+        "the next word with a chord keeps its own block")
+    eq(line_of("[C]kamarád dál"), '<span class="s"><span class="c">C</span><span class="t">kamarád</span></span> dál',
+        "a short chord takes in nothing")
+    eq(line_of("Žlu[Am]ťou[Dmaj7]čký kůň"):find('<span class="c">Dmaj7</span><span class="t">čký kůň</span></span></span>', 1, true) ~= nil,
+        true, "the last syllable's chord reaches over the next word")
+    eq(line_of("slovo[G] dál"), 'slovo <span class="s"><span class="c">G</span><span class="t">&#160;</span></span> dál',
+        "a chord between words stays on its own")
+    eq(line_of("[Cmaj7]je   to"):find('<span class="t">je &#8194;&#8194;to</span>', 1, true) ~= nil, true,
+        "extra spaces kept under the chord")
+end
 eq(Render.html(ChordPro.parse("[C]"), {}):find('<span class="t">&#160;</span>', 1, true) ~= nil, true,
     "chord without text keeps the lyrics row")
 eq(Render.html(ChordPro.parse("{sot}\ne|--0--|\n{eot}"), {}):find("<pre>e|--0--|</pre>", 1, true) ~= nil, true,

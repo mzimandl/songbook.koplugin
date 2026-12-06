@@ -58,8 +58,8 @@ local function escape(s)
 end
 
 --- Split one lyrics line (already-transposed segments) into words.
--- Returns a list of words { chord = true|nil, gap = spaces before it, cells =
--- { { chord =, text = }, ... } }: a cell is a chord with the text under it, up
+-- Returns a list of words { chord = true|nil, gap = spaces before it, text =
+-- the whole word, cells = { { chord =, text = }, ... } }: a cell is a chord with the text under it, up
 -- to the next chord or space. A chord standing on a space (or alone, "[G] [D]")
 -- gets a word of its own. `gap` keeps how many spaces the song has there, so
 -- "[Am]    [G]" can space chords (rhythm without words).
@@ -72,6 +72,7 @@ function M.words(segments)
             gap = 0
         end
         cur.cells[#cur.cells + 1] = { chord = chord, text = text }
+        cur.text = (cur.text or "") .. text
         if chord then cur.chord = true end
     end
     for _, seg in ipairs(segments) do
@@ -162,10 +163,42 @@ function M.css(font_size, web)
 end
 
 -- A chord over its text, stacked; empty parts keep their row with a no-break space.
-local function cell_html(cell)
+-- `more` is HTML that follows the text under the chord (words the chord reaches over).
+local function cell_html(cell, more)
     local chord = cell.chord and escape(cell.chord) or "&#160;"
     local text = cell.text ~= "" and escape(cell.text) or "&#160;"
-    return '<span class="s"><span class="c">' .. chord .. '</span><span class="t">' .. text .. "</span></span>"
+    return '<span class="s"><span class="c">' .. chord .. '</span><span class="t">' .. text .. (more or "")
+        .. "</span></span>"
+end
+
+-- spaces beyond the one between words keep their width (en spaces)
+local function gap_html(word, first)
+    local extra = word.gap - (first and 0 or 1)
+    return extra > 0 and string.rep("&#8194;", extra) or ""
+end
+
+local function plain_html(word)
+    local t = {}
+    for _i, cell in ipairs(word.cells) do t[#t + 1] = escape(cell.text) end
+    return table.concat(t)
+end
+
+-- A chord block is as wide as its chord or its text. A chord longer than the
+-- word under it would leave a gap before the next word; when that word has no
+-- chord it goes under the chord too, so the chord reaches over it (and further
+-- chordless words while the chord is still longer). Widths are estimated in
+-- characters: the chord is bold and padded, so it counts one more.
+local function overhang(cell, words, i)
+    if not cell.chord or cell.text == "" then return "", i end
+    local need = M.width(cell.chord) + 1
+    local have = M.width(cell.text)
+    local more = {}
+    while have < need and words[i + 1] and not words[i + 1].chord do
+        i = i + 1
+        more[#more + 1] = " " .. gap_html(words[i]) .. plain_html(words[i])
+        have = have + 1 + M.width(words[i].text)
+    end
+    return table.concat(more), i
 end
 
 -- One lyrics line: words without a chord stay plain text (on the lyrics'
@@ -173,21 +206,26 @@ end
 -- every chord stays over its syllable in any font and the line wraps between words.
 local function line_html(segments)
     local parts = {}
-    for i, word in ipairs(M.words(segments)) do
-        -- spaces beyond the one between words keep their width (en spaces)
-        local extra = word.gap - (i > 1 and 1 or 0)
-        local pad = extra > 0 and string.rep("&#8194;", extra) or ""
+    local words = M.words(segments)
+    local i = 1
+    while words[i] do
+        local word = words[i]
+        local pad = gap_html(word, i == 1)
         if not word.chord then
-            local t = {}
-            for _i, cell in ipairs(word.cells) do t[#t + 1] = escape(cell.text) end
-            parts[#parts + 1] = pad .. table.concat(t)
-        elseif #word.cells == 1 then
-            parts[#parts + 1] = pad .. cell_html(word.cells[1])
+            parts[#parts + 1] = pad .. plain_html(word)
         else
-            local t = {}
-            for _i, cell in ipairs(word.cells) do t[#t + 1] = cell_html(cell) end
-            parts[#parts + 1] = pad .. '<span class="w">' .. table.concat(t) .. "</span>"
+            local cells, last = word.cells, #word.cells
+            local more
+            more, i = overhang(cells[last], words, i)
+            if last == 1 then
+                parts[#parts + 1] = pad .. cell_html(cells[1], more)
+            else
+                local t = {}
+                for k, cell in ipairs(cells) do t[#t + 1] = cell_html(cell, k == last and more or nil) end
+                parts[#parts + 1] = pad .. '<span class="w">' .. table.concat(t) .. "</span>"
+            end
         end
+        i = i + 1
     end
     if #parts == 0 then return "&#160;" end
     return table.concat(parts, " ")
